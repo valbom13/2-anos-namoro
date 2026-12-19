@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>2 Anos Lado a Lado</title>
 
-  <!-- Pré-carregamento de imagens para evitar falhas ou cintilação em dados móveis -->
+  <!-- Pré-carregamento de recursos para evitar falhas ou cintilação em dados móveis -->
   <link rel="preload" as="image" href="foto1.jpg" />
   <link rel="preload" as="image" href="foto2.jpg" />
   <link rel="preload" as="image" href="foto3.jpg" />
+  <link rel="preload" as="audio" href="musica.mp3" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -258,7 +259,7 @@
 
   <!-- Áudio em loop (arranca ao clicar em 'Começar') -->
   <audio id="bgMusic" loop preload="auto" playsinline>
-    <source src="./musica.mp3?v=2" type="audio/mpeg" />
+    <source src="musica.mp3" type="audio/mpeg" />
   </audio>
 
   <!-- Contentor principal mobile-first (centrado em ecrãs maiores) -->
@@ -790,13 +791,36 @@
         iconSoundOn.classList.toggle('hidden', !isPlaying);
         iconSoundOff.classList.toggle('hidden', isPlaying);
         audioWidget.classList.toggle('audio-paused', !isPlaying);
+        if (isPlaying) {
+          songTitleLabel.textContent = SONG_TITLE;
+        }
+      }
+
+      function showAudioError(err) {
+        console.error('Erro ao reproduzir áudio:', err);
+        const msg = (err && err.name) ? err.name : 'erro';
+        songTitleLabel.textContent = `Sem som (${msg})`;
+        updateSoundUI();
+      }
+
+      function playMusic() {
+        if (bgMusic.error) {
+          bgMusic.load();
+        }
+        bgMusic.muted = false;
+        bgMusic.volume = 1;
+        const playPromise = bgMusic.play();
+        if (playPromise !== undefined) {
+          playPromise.then(updateSoundUI).catch(showAudioError);
+        } else {
+          updateSoundUI();
+        }
       }
 
       function toggleAudio(e) {
         if (e) e.stopPropagation();
-        if (bgMusic.paused) {
-          bgMusic.muted = false;
-          bgMusic.play().then(updateSoundUI).catch(updateSoundUI);
+        if (bgMusic.paused || bgMusic.error) {
+          playMusic();
         } else {
           bgMusic.muted = !bgMusic.muted;
           updateSoundUI();
@@ -806,25 +830,7 @@
 
       // Iniciar música e avançar para o Ecrã 1
       startBtn.addEventListener('click', function () {
-        bgMusic.muted = false;
-        bgMusic.volume = 1.0;
-
-        if (bgMusic.readyState === 0) {
-          bgMusic.load();
-        }
-
-        const playPromise = bgMusic.play();
-        if (playPromise !== undefined) {
-          playPromise
-            .then(updateSoundUI)
-            .catch(function (err) {
-              console.warn('Erro ao reproduzir áudio:', err);
-              updateSoundUI();
-            });
-        } else {
-          updateSoundUI();
-        }
-
+        playMusic();
         triggerHaptic(22);
         goToSlide(1, true);
       });
@@ -834,6 +840,9 @@
 
       bgMusic.addEventListener('play', updateSoundUI);
       bgMusic.addEventListener('pause', updateSoundUI);
+      bgMusic.addEventListener('error', () => {
+        showAudioError(bgMusic.error || { name: 'load_error' });
+      });
 
       // Navegação por botões
       prevBtn.addEventListener('click', (e) => {
