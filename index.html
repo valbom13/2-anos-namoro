@@ -194,6 +194,28 @@
       opacity: 0.45;
     }
 
+    /* Vinil a rodar ao lado do nome da música */
+    @keyframes vinylSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-disc {
+      position: relative;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      background:
+        radial-gradient(circle at center, #0b132b 0% 14%, #d4af37 15% 32%, #181818 33% 44%, #2d2d2d 46% 52%, #111 54% 66%, #2a2a2a 68% 74%, #0f0f0f 76% 100%);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+      animation: vinylSpin 2.8s linear infinite;
+    }
+    .audio-paused .vinyl-disc {
+      animation-play-state: paused;
+      opacity: 0.55;
+    }
+
     /* Animação subtil do coração no ecrã final */
     @keyframes gentlePulse {
       0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.38)); }
@@ -287,8 +309,9 @@
             <span class="eq-bar"></span>
           </span>
           <span id="songTitleLabel" class="text-[11px] font-medium tracking-wide truncate text-[#f8f5ef]/90">
-            A nossa música
+            Sex on Fire
           </span>
+          <span class="vinyl-disc" aria-hidden="true"></span>
         </button>
 
         <!-- Botão discreto de mute / unmute -->
@@ -632,7 +655,7 @@
       // ============================================================
       // CONFIGURAÇÃO FÁCIL — Edita aqui o nome da tua música e a data
       // ============================================================
-      const SONG_TITLE = "A nossa música";
+      const SONG_TITLE = "Sex on Fire";
       const START_DATE = new Date("2024-12-20T00:00:00").getTime();
 
       const totalSlides = 7; // 0 (Capa) + 1..6 (História)
